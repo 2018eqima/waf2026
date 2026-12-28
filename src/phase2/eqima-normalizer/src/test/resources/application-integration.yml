@@ -1,0 +1,29 @@
+# Profile used by @Tag("integration") tests that run with Testcontainers.
+# The datasource URL/credentials are overridden at runtime by @ServiceConnection.
+
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate   # Flyway runs migrations; Hibernate just validates
+    show-sql: false
+  flyway:
+    enabled: true          # Run migrations against the Testcontainers PostgreSQL
+
+eqima:
+  normalizer:
+    source-instance: bunkerweb-preprod
+    poll-interval-ms: 1000
+    batch-size: 500
+    files:
+      - path: /tmp/eqima-test/access.json
+        tag: bw.preprod.access
+        source: BUNKERWEB_PREPROD
+      - path: /tmp/eqima-test/error.json
+        tag: bw.preprod.error
+        source: BUNKERWEB_PREPROD
+      - path: /tmp/eqima-test/modsec.json
+        tag: bw.preprod.modsec
+        source: BUNKERWEB_PREPROD
+      - path: /tmp/eqima-test/other.json
+        tag: bw.preprod.other
+        source: BUNKERWEB_PREPROD
