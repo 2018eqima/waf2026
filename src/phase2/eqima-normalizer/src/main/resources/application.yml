@@ -1,0 +1,64 @@
+spring:
+  application:
+    name: eqima-normalizer
+
+  datasource:
+    url: ${EQIMA_DB_URL:jdbc:postgresql://localhost:5432/eqima}
+    username: ${EQIMA_DB_USER:eqima}
+    password: ${EQIMA_DB_PASS:eqima}
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 10000
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: false
+    open-in-view: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+
+eqima:
+  normalizer:
+    source-instance: bunkerweb-preprod
+    poll-interval-ms: 1000
+    batch-size: 500
+    files:
+      - path: /var/log/eqima/access.json
+        tag: bw.preprod.access
+        source: BUNKERWEB_PREPROD
+      - path: /var/log/eqima/error.json
+        tag: bw.preprod.error
+        source: BUNKERWEB_PREPROD
+      - path: /var/log/eqima/modsec.json
+        tag: bw.preprod.modsec
+        source: BUNKERWEB_PREPROD
+      - path: /var/log/eqima/other.json
+        tag: bw.preprod.other
+        source: BUNKERWEB_PREPROD
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+server:
+  port: ${EQIMA_PORT:8090}
+
+logging:
+  level:
+    com.eqima: INFO
+    org.flywaydb: INFO

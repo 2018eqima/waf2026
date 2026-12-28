@@ -1,0 +1,21 @@
+[Unit]
+Description=EQIMA AI Shield - Resolve BunkerWeb container ID
+Documentation=https://github.com/eqima/ai-shield
+After=docker.service
+Requires=docker.service
+Before=fluent-bit-eqima.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/eqima-resolve-cid.sh
+
+# Runs as root - needs Docker socket (docker ps) and setfacl on /var/lib/docker/containers.
+# ProtectSystem=strict is NOT used here: it would make /var/lib/docker/containers read-only,
+# preventing setfacl from modifying ACLs. The Fluent Bit unit carries the strict isolation.
+User=root
+Group=root
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

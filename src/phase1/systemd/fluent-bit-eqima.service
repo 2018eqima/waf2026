@@ -1,0 +1,37 @@
+[Unit]
+Description=EQIMA AI Shield - Fluent Bit log collector
+Documentation=https://github.com/eqima/ai-shield
+After=eqima-resolve-cid.service
+Requires=eqima-resolve-cid.service
+
+[Service]
+Type=simple
+ExecStart=/opt/fluent-bit/bin/fluent-bit -c /etc/fluent-bit/fluent-bit.conf
+Restart=on-failure
+RestartSec=5
+
+# Full process hardening - Docker socket inaccessible to Fluent Bit
+User=fluent-bit
+Group=fluent-bit
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+RestrictNamespaces=true
+LockPersonality=true
+RestrictRealtime=true
+
+# Network: deny all (file output only, no network destinations)
+IPAddressDeny=any
+
+# Docker socket: inaccessible to Fluent Bit process
+# Isolation: ACLs set by eqima-resolve-cid.sh grant read access to the
+# specific CID log file only. ReadOnlyPaths here prevents any writes to
+# the Docker containers directory even if ACLs were broader.
+InaccessiblePaths=/run/docker.sock /var/run/docker.sock
+ReadOnlyPaths=/var/lib/docker/containers
+ReadWritePaths=/var/log/eqima /var/lib/fluent-bit /var/log/fluent-bit /etc/fluent-bit/eqima
+
+[Install]
+WantedBy=multi-user.target

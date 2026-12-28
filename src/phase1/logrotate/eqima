@@ -1,0 +1,19 @@
+/var/log/eqima/*.json {
+    daily
+    rotate 30
+    compress
+    delaycompress
+    missingok
+    notifempty
+    sharedscripts
+    create 0640 fluent-bit adm
+
+    # NO postrotate signal needed.
+    # Fluent Bit 5.2.2 file output plugin opens the output file fresh on each
+    # flush cycle - it does not keep an open file descriptor between flushes.
+    # After logrotate renames the file, the next flush automatically creates
+    # a new file at the original path.
+    #
+    # WARNING: Do NOT use SIGHUP. In Fluent Bit 5.2.2, SIGHUP triggers a
+    # graceful shutdown (confirmed by test: "service will shutdown in max 5 seconds").
+}
